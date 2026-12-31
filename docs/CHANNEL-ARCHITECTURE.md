@@ -65,7 +65,7 @@ content-hash:abc123...
 Portals declare which channels they want. The aggregator filters accordingly.
 
 ```yaml
-- uses: actions-mn/aggregate@v0
+- uses: actions-mn/aggregate@v1
   with:
     organizations: CalConnect
     channels: 'public/standards,public/reports'

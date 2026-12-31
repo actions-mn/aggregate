@@ -19,12 +19,18 @@ Part of the [actions-mn](https://github.com/actions-mn) ecosystem. Consumes rele
 
 ### With caching (recommended)
 
+The aggregation cache holds mutable delta state, so it uses a rolling cache:
+each run saves under a run-scoped key and restores the most recent previous
+entry through `restore-keys`.
+
 ```yaml
-- uses: actions/cache@v4
+- uses: actions/cache@v6
   with:
     path: .cache/mn-aggregate
-    key: mn-aggregate-${{ github.run_id }}
-    restore-keys: mn-aggregate-
+    key: mn-aggregate-${{ github.ref_name }}-${{ github.run_id }}
+    restore-keys: |
+      mn-aggregate-${{ github.ref_name }}-
+      mn-aggregate-
 
 - uses: actions-mn/aggregate@v1
   with:
@@ -108,11 +114,13 @@ The action writes `index.json` (or `index.jsonl`) to the output directory:
 ### Multi-org with caching
 
 ```yaml
-- uses: actions/cache@v4
+- uses: actions/cache@v6
   with:
     path: .cache/mn-aggregate
-    key: mn-aggregate-${{ github.run_id }}
-    restore-keys: mn-aggregate-
+    key: mn-aggregate-${{ github.ref_name }}-${{ github.run_id }}
+    restore-keys: |
+      mn-aggregate-${{ github.ref_name }}-
+      mn-aggregate-
 
 - uses: actions-mn/aggregate@v1
   with:

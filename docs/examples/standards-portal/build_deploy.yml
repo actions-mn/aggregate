@@ -28,14 +28,16 @@ jobs:
       - uses: actions/checkout@v4
 
       # Restore aggregation cache (ETags, content hashes, delta state)
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .cache/mn-aggregate
-          key: mn-aggregate-${{ github.run_id }}
-          restore-keys: mn-aggregate-
+          key: mn-aggregate-${{ github.ref_name }}-${{ github.run_id }}
+          restore-keys: |
+            mn-aggregate-${{ github.ref_name }}-
+            mn-aggregate-
 
       # Aggregate all public documents from CalConnect release repos
-      - uses: actions-mn/aggregate@v0
+      - uses: actions-mn/aggregate@v1
         id: aggregate
         with:
           organizations: CalConnect
