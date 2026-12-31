@@ -21,7 +21,9 @@ Part of the [actions-mn](https://github.com/actions-mn) ecosystem. Consumes rele
 
 The aggregation cache holds mutable delta state, so it uses a rolling cache:
 each run saves under a run-scoped key and restores the most recent previous
-entry through `restore-keys`.
+entry through `restore-keys`. GitHub cache entries are immutable, so a new
+entry is saved each run; unused entries expire automatically (7 days, or
+under the 10 GB repository limit).
 
 ```yaml
 - uses: actions/cache@v6
