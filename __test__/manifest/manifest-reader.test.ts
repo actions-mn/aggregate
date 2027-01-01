@@ -10,13 +10,14 @@ function makeApi(content: string | null): GitHubAggregationApi {
     search: { repos: vi.fn() },
     repos: {
       listReleases: vi.fn(),
-      getContent: content
-        ? vi.fn().mockResolvedValue({
-            data: {
-              content: Buffer.from(content).toString('base64')
-            }
-          })
-        : vi.fn().mockRejectedValue(new Error('Not found'))
+      getContent:
+        content !== null
+          ? vi.fn().mockResolvedValue({
+              data: {
+                content: Buffer.from(content).toString('base64')
+              }
+            })
+          : vi.fn().mockRejectedValue(new Error('Not found'))
     }
   };
 }
@@ -47,6 +48,15 @@ describe('GitHubManifestReader', () => {
 
   it('returns null for malformed manifest', async () => {
     const api = makeApi('not valid yaml: [');
+    const reader = new GitHubManifestReader(api);
+
+    const channels = await reader.read({ owner: 'o', repo: 'r' });
+
+    expect(channels).toBeNull();
+  });
+
+  it('returns null for empty manifest', async () => {
+    const api = makeApi('');
     const reader = new GitHubManifestReader(api);
 
     const channels = await reader.read({ owner: 'o', repo: 'r' });
